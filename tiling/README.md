@@ -1,10 +1,10 @@
 # Box partition
 
-Box partition (2D only) builds upon `gridpoints` to split a point cloud into quadrilateral boxes holding roughly the same number of points.
+Box partition (2D only) builds upon gridpoints to split a point cloud into quadrilateral boxes holding roughly the same number of points.
 
-![Box partition](box_frances.png)
+![Box partition](box_france.png)
 
-1. Points are sorted on a grid with `gridpoints`, and one grid point every `stride` becomes a box corner: a rough quad partition.
+1. Points are sorted on a grid with gridpoints, and one grid point every stride becomes a box corner: a rough quad partition.
 2. The quads are then refined so that each point ends up inside its own box.
 
 ```python
