@@ -9,8 +9,8 @@ Reorder a raw point cloud given as a **NumPy**, **PyTorch** or **CuPy** array in
 import gridpoints as gp
 import numpy as np
 
-#fit a spatially coherent assignement
-order = gp.argsort(points, gridshape=(100, 100, 100)) #raw points to regular grid
+#fit a spatially coherent assignement, raw points to regular grid
+order = gp.argsort(points, gridshape=(100, 100, 100))
 points_grid = points[order].reshape(100, 100, 100, 3) #apply it
 # Neighbor at grid offset e.g. delta = (1,1,2):
 neighbor_grid = points_grid[1:, 1:, 2:]
