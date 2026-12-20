@@ -5,7 +5,7 @@
 
 <img src="https://raw.githubusercontent.com/Neighborhood-Grid/CubeNet/main/plots/table(1).gif">
 
-**Reorder an unstructured point cloud into a regular grid, so that neighbor-based operations become simple grid processing.**
+**Reorder an unstructured point cloud (numpy, cupy or pytorch) into a regular grid, so that neighbor-based operations become simple grid processing.** One million points are sorted in about 10 s on CPU and 0.5 s on GPU.
 
 ```python
 import gridpoints as grid
@@ -15,9 +15,6 @@ Pgrid = points[order].reshape(100, 100, 100, 3)  # now an (I, J, K, ...,  D) ver
 # Ready for convolution, neighbor look-ups or geometrical analysis.
 # Note that grid.argsort also supports a batch mode (B, N, D) -> (B, I, J, K, ..., D)
 ```
-
-Gridpoints supports NumPy, PyTorch and CuPy arrays.
-The `argsort()` reordering is a one-to-one assignment of your points to the cells of a grid with the given `gridshape`. This is related to Monge optimal transport, but `argsort()` trades optimality for scalability, by combining greedy axial operations which exploit the specific structure of grids. One million points are sorted in about 0.5 s on a GPU (PyTorch) or 10 s on a CPU (NumPy).
 
 <img src="https://raw.githubusercontent.com/Neighborhood-Grid/CubeNet/main/plots/ballexemple.png">
 
