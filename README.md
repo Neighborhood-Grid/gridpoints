@@ -40,6 +40,15 @@ This turns many irregular neighborhood operations into standard grid processing:
 - **Tensor-friendly**: the resulting layout works naturally with NumPy, PyTorch and CuPy.
 - **Approximate neighborhoods**: exact nearest-neighbor relationships are not guaranteed within a given stencil [i+Di, j+Dj,...], but practical recall is arround ~99% of the nearest neighbor within a window of size R = 5. 
 
+## How does it work?
+
+The algorithm has two main stages:
+
+1. **Initialization**: a KD-tree provides a good initial point-to-cell assignment.
+2. **Iterative refinement**: points are repeatedly sorted along axial and diagonal grid directions, improving grid monotonicity and neighborhood quality.
+
+See [Cartesian-Grid-Sort](https://github.com/Neighborhood-Grid/Cartesian-Grid-Sort) for the algorithmic details.
+
 ## Installation
 
 ```bash
@@ -97,15 +106,6 @@ Sorting one million points on Google Colabs basic devices:
 
 
 See the [benchmark](https://github.com/Neighborhood-Grid/gridpoints/blob/main/benchmark) folder for a comparison with `ShufflesNap`, which is the direct alternative of gridpoints in the 2d case.
-
-## How does it work?
-
-The algorithm has two main stages:
-
-1. **Initialization**: a KD-tree provides a good initial point-to-cell assignment.
-2. **Iterative refinement**: points are repeatedly sorted along axial and diagonal grid directions, improving grid monotonicity and neighborhood quality.
-
-See [Cartesian-Grid-Sort](https://github.com/Neighborhood-Grid/Cartesian-Grid-Sort) for the algorithmic details.
 
 ## Limitations
 
