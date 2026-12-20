@@ -3,13 +3,15 @@
 [![PyPI](https://img.shields.io/pypi/v/gridpoints?logo=pypi&logoColor=white)](https://pypi.org/project/gridpoints/)
 [![GitHub](https://img.shields.io/badge/GitHub-gridpoints-181717?logo=github)](https://github.com/Neighborhood-Grid/gridpoints)
 
-Reorder an unstructured point cloud given as a **NumPy**, **PyTorch** or **CuPy** array into a regular multidimensional grid, making neighborhood-based operations as simple as tensor indexing.
+Reorder a raw point cloud given as a **NumPy**, **PyTorch** or **CuPy** array into a regular multidimensional grid, making neighborhood-based operations as simple as tensor indexing on the grid data structure.
 
 ```python
 import gridpoints as gp
 import numpy as np
 
-order = gp.argsort(points, gridshape=(100, 100, 100))
+#fit a spatially coherent assignement from the raw point cloud to a regular grid:
+order = gp.argsort(points, gridshape=(100, 100, 100)) 
+#apply it:
 points_grid = points[order].reshape(100, 100, 100, 3)
 
 # Neighbor at grid offset e.g. delta = (1,1,2):
