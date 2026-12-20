@@ -41,6 +41,13 @@ This turns many irregular neighborhood operations into standard grid processing:
 - **Tensor-friendly**: the resulting layout works naturally with NumPy, PyTorch and CuPy.
 - **Approximate neighborhoods**: exact nearest-neighbor relationships are not guaranteed within a given stencil [i+Di, j+Dj,...], but practical recall is high (~99% of the nearest neighbor within a window of size 5). Exact neighborhood searches can be implemented with [tiling](https://github.com/Neighborhood-Grid/gridpoints/tree/main/tiling).
 
+## Installation
+
+```bash
+pip install gridpoints
+pip install gridpoints[demo]  # optional visualization tools
+```
+
 ## Quickstart
 
 ```python
@@ -60,13 +67,6 @@ Cgrid = apply_something(Bgrid)
 # Grid -> original point ordering
 Cflat = Cgrid.reshape(N, -1)
 C = Cflat[grid.invert_permutation(order)]
-```
-
-## Installation
-
-```bash
-pip install gridpoints
-pip install gridpoints[demo]  # optional visualization tools
 ```
 
 ## Choosing a grid shape
