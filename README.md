@@ -24,7 +24,7 @@ Point clouds are usually stored as flat arrays. Finding spatial neighbors theref
 Gridpoints takes a different approach: it assigns exactly one point to each cell of a D-dimensional grid, sorted monotonically along every axis.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Neighborhood-Grid/CubeNet/main/plots/ballexemple.png">
+  <img src="https://raw.githubusercontent.com/Neighborhood-Grid/gridpoints/main/plots/ballexemple.png">
 </p>
 
 Nearby cells then approximately correspond to spatial neighbors:
@@ -134,8 +134,8 @@ See the [benchmark](https://github.com/Neighborhood-Grid/gridpoints/blob/main/be
 
 ## Try it
 
-The quickest way to evaluate Gridpoints on your own data is to run the [demo notebook](https://github.com/Neighborhood-Grid/CubeNet/blob/main/demo/notebook.ipynb) on it.
+The quickest way to evaluate Gridpoints on your own data is to run the [demo notebook](https://github.com/Neighborhood-Grid/gridpoints/blob/main/demo/notebook.ipynb) on it.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Neighborhood-Grid/CubeNet/main/plots/table.gif">
+  <img src="https://raw.githubusercontent.com/Neighborhood-Grid/gridpoints/main/plots/table.gif">
 </p>
