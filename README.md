@@ -83,18 +83,6 @@ pip install gridpoints          # core only
 pip install gridpoints[demo]    # adds visualisation tools for the demo
 ```
 
-## Demo 1. modelnet40:
-To play with real life objects from the Modelnet40 dataset, first get modelnet40 from [princeton.edu](http://modelnet.cs.princeton.edu)  (~2 GB), then:
-```
-python modelnet40_demo.py --obj table --num 6
-python modelnet40_demo.py --obj airplane --num 1
-...
-```
-Animated figures (morphing from the raw  point cloud to a cubic grid) will be saved to sqrnet\plot.gif
-
-## Demo 2. big point clouds:
-To test gridpoints on various synthetic datasets, see the notebook: [notebook.ipynb](https://github.com/Neighborhood-Grid/CubeNet/blob/main/notebook.ipynb)
-
 ## Quickstart
 
 ```python
