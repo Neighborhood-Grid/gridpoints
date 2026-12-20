@@ -3,15 +3,17 @@
 [![PyPI](https://img.shields.io/pypi/v/gridpoints?logo=pypi&logoColor=white)](https://pypi.org/project/gridpoints/)
 [![GitHub](https://img.shields.io/badge/GitHub-gridpoints-181717?logo=github)](https://github.com/Neighborhood-Grid/gridpoints)
 
-Reorder an unstructured point cloud into a regular multidimensional grid, making neighborhood-based operations as simple as tensor indexing.
-
-Supports **NumPy**, **PyTorch** and **CuPy** arrays. Sorting one million points takes arround 10 s on CPU or 0.5 s on GPU.
+Reorder an unstructured point cloud given as a **NumPy**, **PyTorch** or **CuPy** array into a regular multidimensional grid, making neighborhood-based operations as simple as tensor indexing.
 
 ```python
-import gridpoints as grid
+import gridpoints as gp
+import numpy as np
 
-order = grid.argsort(points, gridshape=(100, 100, 100))
-Pgrid = points[order].reshape(100, 100, 100, 3)
+order = gp.argsort(points, gridshape=(100, 100, 100))
+points_grid = points[order].reshape(100, 100, 100, 3)
+
+# Neighbor at grid offset e.g. delta = (1,1,2):
+neighbor_grid = points_grid[1:, 1:, 2:]
 ```
 
 <p align="center">
