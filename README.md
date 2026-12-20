@@ -43,7 +43,7 @@ This turns many irregular neighborhood operations into standard grid processing:
 - **Bijective**: no point is lost or duplicated; every cell contains exactly one point.
 - **Monotonic**: each grid axis is sorted along its corresponding spatial direction.
 - **Tensor-friendly**: the resulting layout works naturally with NumPy, PyTorch and CuPy.
-- **Approximate neighborhoods**: exact nearest-neighbor relationships are not guaranteed, but practical recall is high. Exact neighborhood searches can be implemented with tiling.
+- **Approximate neighborhoods**: exact nearest-neighbor relationships are not guaranteed within a given stencil [i+Di, j+Dj,...], but practical recall is high (~99% of the nearest neighbor within a window of size 5). Exact neighborhood searches can be implemented with [tiling](https://raw.githubusercontent.com/Neighborhood-Grid/gridpoints/main/tiling).
 
 ## Quickstart
 
@@ -65,8 +65,6 @@ Cgrid = apply_something(Bgrid)
 Cflat = Cgrid.reshape(N, -1)
 C = Cflat[grid.invert_permutation(order)]
 ```
-
-`gridpoints.sort()` is also available. Batched inputs of shape `(B, N, D)` are supported by `argsort`.
 
 ## Installation
 
@@ -112,7 +110,7 @@ Sorting one million points on Google Colab:
 
 CuPy's first call takes approximately 10 s due to compilation.
 
-See the [benchmark](https://github.com/Neighborhood-Grid/gridpoints/blob/main/benchmark/README.md) for comparisons with alternative sorting methods.
+See the [benchmark](https://github.com/Neighborhood-Grid/gridpoints/blob/main/benchmark/README.md) folder for a comparison with `ShufflesNap`, which is the direct alternative of gridpoints in the 2d case.
 
 ## How does it work?
 
