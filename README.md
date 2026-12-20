@@ -46,7 +46,6 @@ This turns many irregular neighborhood operations into standard grid processing:
 
 ```bash
 pip install gridpoints
-pip install gridpoints[demo]  # optional visualization tools
 ```
 
 ## Quickstart
