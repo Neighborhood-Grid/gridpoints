@@ -17,24 +17,20 @@ points_grid = points[order].reshape(100, 100, 100, 3)
 neighbor_grid = points_grid[1:, 1:, 2:]
 ```
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/Neighborhood-Grid/CubeNet/main/plots/ballexemple.png">
-</p>
-
 ## Why Gridpoints?
 
 Point clouds are usually stored as flat arrays. Finding spatial neighbors therefore requires KD-trees, radius searches or graphs.
 
 Gridpoints takes a different approach: it assigns exactly one point to each cell of a D-dimensional grid, sorted monotonically along every axis.
 
-```python
-Pgrid = points[order].reshape(I, J, K, D)
-```
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Neighborhood-Grid/CubeNet/main/plots/ballexemple.png">
+</p>
 
 Nearby cells then approximately correspond to spatial neighbors:
 
 ```python
-neighbors = Pgrid[i-R:i+R+1, j-R:j+R+1, k-R:k+R+1]
+neighbors[i, j, k] = points_grid[i-R:i+R+1, j-R:j+R+1, k-R:k+R+1]
 ```
 
 This turns many irregular neighborhood operations into standard grid processing: convolutions, smoothing, interpolation, clustering, and more.
