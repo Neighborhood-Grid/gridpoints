@@ -67,6 +67,9 @@ A = np.random.rand(1_000_000, 3)
 order = grid.argsort(A, gridshape=(100, 100, 100))
 Bgrid = A[order].reshape(100, 100, 100, 3)
 
+# Equivalently:
+# Bgrid = grid.sort(A, (100, 100, 100)).reshape(100, 100, 100, 3)
+
 # Any grid-based operation
 Cgrid = apply_something(Bgrid)
 
@@ -74,10 +77,14 @@ Cgrid = apply_something(Bgrid)
 Cflat = Cgrid.reshape(1_000_000, -1)
 C = Cflat[grid.invert_permutation(order)]
 
+# Switch to GPU
+import torch
+A = torch.rand(1_000_000, 3, device="cuda")
+Bgrid = grid.sort(A, (100, 100, 100)).reshape(100, 100, 100, 3)  # same syntax
+
 # Batch mode (vectorised, speedup x2-5)
 A = np.random.rand(64, 1000, 3)
-order = grid.argsort(A, (10,10,10))
-Bgrid = np.take_along_axis(A, order[..., None], axis=1).reshape(64, 10, 10, 10, 3)
+B = grid.sort(A, (10, 10, 10)) #all 64 clouds in parallel
 ```
 
 ## Choosing a gridshape
