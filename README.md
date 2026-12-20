@@ -73,7 +73,7 @@ pip install gridpoints
 pip install gridpoints[demo]  # optional visualization tools
 ```
 
-## Choosing a grid
+## Choosing a grid shape
 
 The grid shape should reflect the geometry of your data.
 
