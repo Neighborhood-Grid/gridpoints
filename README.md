@@ -79,7 +79,7 @@ When the number of points do not factorize in a natural gridshape (e.g. if it is
 
 ## Tiling
 
-Once sorted, the grid structure will remain noisy at the finest particle resolution (because of density fluctuations). This can motivate the use of an exact partition of space at a coarser level. Code for a box partition method for adaptative tiling is provided in the tiling folder, still experimental.
+Once sorted, the grid structure will remain noisy at the finest particle resolution (because of density fluctuations). This can motivate the use of an exact partition of space at a coarser level. Code for a box partition method for adaptative tiling is provided in the [tiling](https://github.com/Neighborhood-Grid/gridpoints/blob/main/tiling) folder, still experimental.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/Neighborhood-Grid/gridpoints/main/tiling/box_3d.jpg" width="400">
@@ -96,7 +96,7 @@ Sorting one million points on Google Colabs basic devices:
 | CuPy (T4 GPU)    | ~1 s   |
 
 
-See the [benchmark](https://github.com/Neighborhood-Grid/gridpoints/blob/main/benchmark/README.md) folder for a comparison with `ShufflesNap`, which is the direct alternative of gridpoints in the 2d case.
+See the [benchmark](https://github.com/Neighborhood-Grid/gridpoints/blob/main/benchmark) folder for a comparison with `ShufflesNap`, which is the direct alternative of gridpoints in the 2d case.
 
 ## How does it work?
 
