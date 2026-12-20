@@ -29,7 +29,7 @@ The `argsort()` reordering is a one-to-one assignment of your points to the cell
 - **Idea:** assign every point to a cell of a D-dimensional grid, one point per cell, such that the grid is sorted along each of its axes. Then the neighbors of a point are *approximately* the points in nearby cells, found by plain indexing.
 - **Payoff:** local operations (convolution, smoothing, clustering, interpolation...) that are usually hard to implement on irregular point clouds can be applied on the grid: `points -> grid`. To recover the result on the points, one just applies the inverse assignment: `grid -> points`.
 - **Catch:** a plain grid gives *approximate* neighborhoods (about 99% of true nearest neighbors within a small radius). Exact neighborhoods are recoverable with tiling (see [Neighborhood radius](#neighborhood-radius)). It works best in 2D/3D, and stays reasonable up to about 6D.
-- **Benchmark:** The nearest alternative to gridpoints is [!shufflesnap](https://github.com/kylemcdonald/shufflesnap). Shufflesnap is slightly better (recall) but limited to 2D, gridpoints faster (x5/x10) on CPU (google colab default device), but on a gpu they have the same runtime.
+- **[!Benchmark:](https://github.com/Neighborhood-Grid/gridpoints/benchmark/README.md)** The nearest alternative to gridpoints is [!shufflesnap](https://github.com/kylemcdonald/shufflesnap). Shufflesnap is slightly better (recall) but limited to 2D, gridpoints faster (x5/x10) on CPU (google colab default device), but on a gpu they have the same runtime.
 ---
 
 ## The problem
