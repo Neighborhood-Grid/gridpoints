@@ -9,7 +9,7 @@
 
 Reorder an unstructured point cloud into a regular multidimensional grid, making neighborhood-based operations as simple as tensor indexing.
 
-Supports **NumPy**, **PyTorch** and **CuPy**. Sorting one million points takes approximately 10 s on CPU or 0.5 s on GPU.
+Supports **NumPy**, **PyTorch** and **CuPy** arrays. Sorting one million points takes approximately 10 s on CPU or 0.5 s on GPU.
 
 ```python
 import gridpoints as grid
