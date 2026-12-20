@@ -3,4 +3,3 @@ The provided notebook compares ShuffleSnap and Gridpoints on assigning 2D Gaussi
 - **Gridpoints** is 5–10× faster on a default Google Colab CPU; on GPU, both perform similarly.
 
 [![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/drive/1smchYGg7wLMQGaIaZ63Q8WTdc13IC9sX)
-[View on GitHub](https://github.com/Neighborhood-Grid/gridpoints/blob/main/benchmark/shufflesnap_and_gridpoints.ipynb)
