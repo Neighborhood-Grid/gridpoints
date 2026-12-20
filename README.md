@@ -79,7 +79,7 @@ When the number of points do not factorize in a natural gridshape (e.g. if it is
 
 ## Tiling
 
-Once sorted, the grid structure will remain noisy at the finest resolution due to natural density fluctuations of the point cloud. This, among other potential requirements like the need to certify prunability of a whole region for a strict neighbor search, can motivate the use of an exact partition of space at a coarser level than the particle scale. Code for a box partition method for adaptative tiling is provided in the tiling folder, still experimental.
+Once sorted, the grid structure will remain noisy at the finest particle resolution (because of density fluctuations). This can motivate the use of an exact partition of space at a coarser level. Code for a box partition method for adaptative tiling is provided in the tiling folder, still experimental.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/Neighborhood-Grid/gridpoints/main/tiling/box_3d.jpg" width="400">
@@ -123,7 +123,7 @@ See [Cartesian-Grid-Sort](https://github.com/Neighborhood-Grid/Cartesian-Grid-So
 
 ## Try it
 
-The quickest way to evaluate Gridpoints on your own data is to run the [demo notebook](https://github.com/Neighborhood-Grid/CubeNet/blob/main/demo/notebook.ipynb) and measure neighborhood recall for your desired radius.
+The quickest way to evaluate Gridpoints on your own data is to run the [demo notebook](https://github.com/Neighborhood-Grid/CubeNet/blob/main/demo/notebook.ipynb) on it.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/Neighborhood-Grid/CubeNet/main/plots/table.gif">
