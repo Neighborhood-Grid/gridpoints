@@ -15,10 +15,10 @@ plot_boxes(X, boxes_geom, boxes_data)
 ```
 
 
-- 2D version:
+- 2D version, tile partition:
   
 ![Box partition](box_france.png)
 
-- 3D version:
+- 3D version (tiles shattered for better visualisation):
 
 ![Box 3d](box_3d.jpg)
