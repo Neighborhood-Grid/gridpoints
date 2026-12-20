@@ -121,7 +121,7 @@ See [Cartesian-Grid-Sort](https://github.com/Neighborhood-Grid/Cartesian-Grid-So
 
 - High-dimensional data (particularly above ~8D).
 - Small point clouds, where KD-trees or direct pairwise computations may be simpler.
-- Highly irregular, anti-grid geometries such as spider webs or wind turbines, where a single grid may poorly represent the topology.
+- Highly irregular shapes where a grid would poorly represent the geometry (poor fits: snowflake, swiss roll, spider web...).
 
 ## Try it
 
