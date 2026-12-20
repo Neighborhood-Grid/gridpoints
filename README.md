@@ -61,8 +61,7 @@ pip install gridpoints
 import gridpoints as grid
 import numpy as np
 
-N = 1_000_000
-A = np.random.rand(N, 3)
+A = np.random.rand(1_000_000, 3)
 
 # Point cloud -> grid
 order = grid.argsort(A, gridshape=(100, 100, 100))
@@ -72,13 +71,13 @@ Bgrid = A[order].reshape(100, 100, 100, 3)
 Cgrid = apply_something(Bgrid)
 
 # Grid -> original point ordering
-Cflat = Cgrid.reshape(N, -1)
+Cflat = Cgrid.reshape(1_000_000, -1)
 C = Cflat[grid.invert_permutation(order)]
 
 # Batch mode (vectorised, speedup x2-5)
-A = np.random.rand(16, 1000, 3)
+A = np.random.rand(64, 1000, 3)
 order = grid.argsort(A, (10,10,10))
-Bgrid = np.take_along_axis(A, order[..., None], axis=1).reshape(16, 10, 10, 10, 3)
+Bgrid = np.take_along_axis(A, order[..., None], axis=1).reshape(64, 10, 10, 10, 3)
 ```
 
 ## Choosing a gridshape
