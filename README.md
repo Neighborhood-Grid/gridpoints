@@ -6,16 +6,14 @@
 Reorder a raw point cloud given as a **NumPy**, **CuPy** or **PyTorch**  array into a regular multidimensional grid, making neighborhood-based operations as simple as tensor indexing on the grid data structure.
 
 ```python
-# numpy, cupy or torch dataset:
 import numpy as np
-points = np.random.rand((1_000_000,3))
-
-# fit assignement, raw points to regular grid:
 import gridpoints 
-order = gridpoints.argsort(points, gridshape=(100, 100, 100))
-#apply it:
+points = np.random.rand((1_000_000,3))
+# Fit the grid order:
+order = gridpoints.argsort(points, gridshape=(100, 100, 100)) 
+# Raw points to the grid:
 points_grid = points[order].reshape(100, 100, 100, 3) 
-# Neighbor at grid offset e.g. delta = (1,1,2):
+# Neighbor at offset e.g. delta = (1,1,2):
 neighbor_grid = points_grid[1:, 1:, 2:]
 ```
 
