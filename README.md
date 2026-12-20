@@ -88,7 +88,7 @@ This allows arbitrary point counts, including prime numbers, without requiring a
 
 ## Tiling
 
-Once sorted, the grid can remain noisy at the finest resolution due to natural density fluctuations of the point cloud. This, among other potential requirements like the need to certify prunability of a whole region for a strict neighbor search, can motivate the use of an exact partition of space at a coarser level than the particle scale. Code for a box partition method for adaptative tiling is provided in the tiling folder, still experimental.
+Once sorted, the grid structure will remain noisy at the finest resolution due to natural density fluctuations of the point cloud. This, among other potential requirements like the need to certify prunability of a whole region for a strict neighbor search, can motivate the use of an exact partition of space at a coarser level than the particle scale. Code for a box partition method for adaptative tiling is provided in the tiling folder, still experimental.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/Neighborhood-Grid/gridpoints/main/tiling/box_3d.jpg" width="400">
