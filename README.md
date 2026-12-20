@@ -40,7 +40,7 @@ This turns many irregular neighborhood operations into standard grid processing:
 - **Bijective**: no point is lost or duplicated; every cell contains exactly one point.
 - **Monotonic**: each grid axis is sorted along its corresponding spatial direction.
 - **Tensor-friendly**: the resulting layout works naturally with NumPy, PyTorch and CuPy.
-- **Approximate neighborhoods**: exact nearest-neighbor relationships are not guaranteed within a given stencil [i+Di, j+Dj,...], but practical recall is arround ~99% of the nearest neighbor within a window of size 5. 
+- **Approximate neighborhoods**: exact nearest-neighbor relationships are not guaranteed within a given stencil [i+Di, j+Dj,...], but practical recall is arround ~99% of the nearest neighbor within a window of size R = 5. 
 
 ## Installation
 
