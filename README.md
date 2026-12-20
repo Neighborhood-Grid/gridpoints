@@ -76,9 +76,9 @@ Cflat = Cgrid.reshape(N, -1)
 C = Cflat[grid.invert_permutation(order)]
 
 # Batch mode (vectorised, speedup x2-5)
-A = np.random.rand(B, 900, 2)
-order = grid.argsort(A, (30,30))
-Bgrid = np.take_along_axis(A, order[..., None], axis=1).reshape(B, 30, 30, 2)
+A = np.random.rand(16, 1000, 3)
+order = grid.argsort(A, (10,10,10))
+Bgrid = np.take_along_axis(A, order[..., None], axis=1).reshape(16, 10, 10, 10, 3)
 ```
 
 ## Choosing a gridshape
