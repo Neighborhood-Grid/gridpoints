@@ -88,15 +88,14 @@ This allows arbitrary point counts, including prime numbers, without requiring a
 
 ## Performance
 
-Sorting one million points on Google Colab:
+Sorting one million points on Google Colabs basic devices:
 
 | Backend          | Time   |
 |------------------|--------|
-| NumPy (CPU)      | ~10 s  |
+| NumPy (default CPU)      | ~10 s  |
 | PyTorch (T4 GPU) | ~0.5 s |
 | CuPy (T4 GPU)    | ~1 s   |
 
-CuPy's first call takes approximately 10 s due to compilation.
 
 See the [benchmark](https://github.com/Neighborhood-Grid/gridpoints/blob/main/benchmark/README.md) folder for a comparison with `ShufflesNap`, which is the direct alternative of gridpoints in the 2d case.
 
