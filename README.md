@@ -43,7 +43,7 @@ This turns many irregular neighborhood operations into standard grid processing:
 - **Bijective**: no point is lost or duplicated; every cell contains exactly one point.
 - **Monotonic**: each grid axis is sorted along its corresponding spatial direction.
 - **Tensor-friendly**: the resulting layout works naturally with NumPy, PyTorch and CuPy.
-- **Approximate neighborhoods**: exact nearest-neighbor relationships are not guaranteed within a given stencil [i+Di, j+Dj,...], but practical recall is high (~99% of the nearest neighbor within a window of size 5). Exact neighborhood searches can be implemented with [tiling](https://raw.githubusercontent.com/Neighborhood-Grid/gridpoints/main/tiling).
+- **Approximate neighborhoods**: exact nearest-neighbor relationships are not guaranteed within a given stencil [i+Di, j+Dj,...], but practical recall is high (~99% of the nearest neighbor within a window of size 5). Exact neighborhood searches can be implemented with [tiling](https://github.com/Neighborhood-Grid/gridpoints/tree/main/tiling).
 
 ## Quickstart
 
