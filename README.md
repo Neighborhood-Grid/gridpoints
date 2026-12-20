@@ -73,12 +73,9 @@ The product of the dimensions must equal the number of points (including optiona
 
 ## Padding
 
-When the number of points does not match the grid volume, use `gridpoints.pad` to add fictitious points.
-
-- `NaN` values are placed at random positions.
-- `+Inf` and `-Inf` are placed on grid borders.
-
-This allows arbitrary point counts, including prime numbers, without requiring an exact integer factorization.
+When the number of points do not factorize in a natural gridshape (e.g. if it is prime), use `gridpoints.pad` to complete the dataset with fictitious points up to the next factorisation. Gridpoints empty cell mechanism obey following convention:
+- `NaN` ->  random positions.
+- `+/-Inf` ->  left/right border.
 
 ## Tiling
 
