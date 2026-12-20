@@ -19,7 +19,7 @@ points_grid = points[order].reshape(100, 100, 100, 3)
 neighbor_grid = points_grid[1:, 1:, 2:]
 ```
 
-## Why Gridpoints?
+## Why ?
 
 Point clouds are usually stored as flat arrays. Finding spatial neighbors therefore requires KD-trees, radius searches or graphs.
 
