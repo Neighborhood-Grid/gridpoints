@@ -69,7 +69,7 @@ C = Cflat[grid.invert_permutation(order)]
 
 ## Choosing a grid shape
 
-The product of the dimensions must equal the number of points (including optional padding) for bijectivity. Besides that, the selected gridshape should reflect the geometry of the dataset: volumic shapes benefit from regular shapes like `(32, 32, 32)`, thin surfaces from flat shapes  like `(128, 128, 2)`.
+The product of the dimensions must equal the number of points for bijectivity. Besides that, the selected gridshape should reflect the geometry of the dataset: volumic shapes benefit from regular shapes like `(32, 32, 32)`, thin surfaces from flat shapes  like `(128, 128, 2)`.
 
 ## Padding
 
