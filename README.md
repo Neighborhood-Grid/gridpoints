@@ -81,14 +81,6 @@ The grid shape should reflect the geometry of your data.
 - The relative dimensions matter more than the exact factorization: `(18, 20, 16)` and `(16, 15, 24)` behave similarly, whereas `(36, 40, 4)` may produce very different results.
 - Thin surfaces benefit from flat grids, e.g. `(128, 128, 2)`, rather than cubic grids.
 
-## Neighborhood radius
-
-Grid monotonicity does not guarantee that nearest neighbors occupy adjacent cells.
-
-Empirically, in 2D, a grid radius of `R = 5` captures approximately 99% of nearest neighbors on typical datasets. Sharp features and complex geometries can produce outliers.
-
-For stricter or exact neighborhoods, see the [tiling example](https://github.com/Neighborhood-Grid/gridpoints/blob/main/tiling/README.md).
-
 ## Padding
 
 When the number of points does not match the grid volume, use `gridpoints.pad` to add fictitious points.
