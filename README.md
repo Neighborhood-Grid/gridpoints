@@ -3,10 +3,6 @@
 [![PyPI](https://img.shields.io/pypi/v/gridpoints?logo=pypi&logoColor=white)](https://pypi.org/project/gridpoints/)
 [![GitHub](https://img.shields.io/badge/GitHub-gridpoints-181717?logo=github)](https://github.com/Neighborhood-Grid/gridpoints)
 
-<p align="center">
-  <img src="https://raw.githubusercontent.com/Neighborhood-Grid/CubeNet/main/plots/table(1).gif">
-</p>
-
 Reorder an unstructured point cloud into a regular multidimensional grid, making neighborhood-based operations as simple as tensor indexing.
 
 Supports **NumPy**, **PyTorch** and **CuPy** arrays. Sorting one million points takes approximately 10 s on CPU or 0.5 s on GPU.
@@ -130,3 +126,7 @@ See [Cartesian-Grid-Sort](https://github.com/Neighborhood-Grid/Cartesian-Grid-So
 ## Try it
 
 The quickest way to evaluate Gridpoints on your own data is to run the [demo notebook](https://github.com/Neighborhood-Grid/CubeNet/blob/main/notebook.ipynb) and measure neighborhood recall for your desired radius.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Neighborhood-Grid/CubeNet/main/plots/table.gif">
+</p>
