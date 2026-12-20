@@ -35,7 +35,7 @@ Nearby cells then approximately correspond to spatial neighbors:
 neighbors[i, j, k] = points_grid[i-R:i+R+1, j-R:j+R+1, k-R:k+R+1]
 ```
 
-This turns many irregular neighborhood operations into standard grid processing: convolutions, smoothing, interpolation, clustering, and more.
+This turns many irregular neighborhood operations into standard grid processing: convolutions, smoothing, interpolation, clustering...
 
 - **Bijective**: no point is lost or duplicated; every cell contains exactly one point.
 - **Monotonic**: each grid axis is sorted along its corresponding spatial direction.
