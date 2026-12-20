@@ -39,7 +39,7 @@ This turns many irregular neighborhood operations into standard grid processing:
 - **Bijective**: no point is lost or duplicated; every cell contains exactly one point.
 - **Monotonic**: each grid axis is sorted along its corresponding spatial direction.
 - **Tensor-friendly**: the resulting layout works naturally with NumPy, PyTorch and CuPy.
-- **Approximate neighborhoods**: exact nearest-neighbor relationships are not guaranteed within a given stencil [i+Di, j+Dj,...], but practical recall is high (~99% of the nearest neighbor within a window of size 5). Exact neighborhood searches can be implemented with [tiling](https://github.com/Neighborhood-Grid/gridpoints/tree/main/tiling).
+- **Approximate neighborhoods**: exact nearest-neighbor relationships are not guaranteed within a given stencil [i+Di, j+Dj,...], but practical recall is high (~99% of the nearest neighbor within a window of size 5). 
 
 ## Installation
 
@@ -85,6 +85,14 @@ When the number of points does not match the grid volume, use `gridpoints.pad` t
 - `+Inf` and `-Inf` are placed on grid borders.
 
 This allows arbitrary point counts, including prime numbers, without requiring an exact integer factorization.
+
+## Tiling
+
+Once sorted, the grid can remain noisy at the finest resolution due to natural density fluctuations of the point cloud. This, among other potential requirements like the need to certify prunability of a whole region for a strict neighbor search, can motivate the use of an exact partition at a coarser level than the particle scale. Code for a box partition method for tiling is provided in the [tiling](https://github.com/Neighborhood-Grid/gridpoints/tree/main/tiling) folder, still experimental.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Neighborhood-Grid/gridpoints/main/tiling/box_france.png" width="500">
+</p> 
 
 ## Performance
 
