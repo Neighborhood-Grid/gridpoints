@@ -125,7 +125,7 @@ See [Cartesian-Grid-Sort](https://github.com/Neighborhood-Grid/Cartesian-Grid-So
 
 ## Try it
 
-The quickest way to evaluate Gridpoints on your own data is to run the [demo notebook](https://github.com/Neighborhood-Grid/CubeNet/blob/main/notebook.ipynb) and measure neighborhood recall for your desired radius.
+The quickest way to evaluate Gridpoints on your own data is to run the [demo notebook](https://github.com/Neighborhood-Grid/CubeNet/blob/main/demo/notebook.ipynb) and measure neighborhood recall for your desired radius.
 
 <p align="center">
   <img src="https://raw.githubusercontent.com/Neighborhood-Grid/CubeNet/main/plots/table.gif">
