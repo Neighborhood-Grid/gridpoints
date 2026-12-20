@@ -7,8 +7,8 @@ Reorder a raw point cloud given as a **NumPy**, **CuPy** or **PyTorch**  array i
 
 ```python
 # numpy, cupy or torch dataset:
-import numpy
-points = numpy.random.rand((1_000_000,3))
+import numpy as np
+points = np.random.rand((1_000_000,3))
 
 # fit assignement, raw points to regular grid:
 import gridpoints 
