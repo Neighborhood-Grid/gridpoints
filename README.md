@@ -76,7 +76,7 @@ The grid shape should reflect the geometry of your data.
 
 - The product of its dimensions must equal the number of points (padding can remove this constraint).
 - The relative dimensions matter more than the exact factorization: `(18, 20, 16)` and `(16, 15, 24)` behave similarly, whereas `(36, 40, 4)` may produce very different results.
-- Thin surfaces benefit from flat grids, e.g. `(128, 128, 2)`, rather than cubic grids.
+- Thin surfaces benefit from flat grids, e.g. `(128, 128, 2)`, rather than plain grids.
 
 ## Padding
 
