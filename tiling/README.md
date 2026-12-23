@@ -19,6 +19,10 @@ plot_boxes(X, boxes_geom, boxes_data)
   
 ![Box partition](box_france.png)
 
+- 2d, with holes:
+
+![Box partition](box_holes.jpg)
+
 - 3D version, shattered for better visualisation:
 
 ![Box 3d](box_3d.jpg)
