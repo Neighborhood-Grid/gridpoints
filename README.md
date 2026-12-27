@@ -137,5 +137,5 @@ See the [benchmark](https://github.com/Neighborhood-Grid/gridpoints/blob/main/be
 The quickest way to evaluate Gridpoints on your own data is to run the [demo notebook](https://github.com/Neighborhood-Grid/gridpoints/blob/main/demo/notebook.ipynb) on it.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Neighborhood-Grid/gridpoints/main/plots/table.gif">
+  <img src="https://raw.githubusercontent.com/Neighborhood-Grid/gridpoints/main/plots/airplane.gif">
 </p>
