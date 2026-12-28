@@ -89,6 +89,19 @@ B = grid.sort(A, (10, 10, 10)) #all 64 clouds in parallel
 
 The product of the dimensions must equal the number of points for bijectivity. Besides that, the selected gridshape should reflect the geometry of the dataset: volumic shapes benefit from regular shapes like `(32, 32, 32)`, thin surfaces from flat shapes  like `(128, 128, 2)`.
 
+## Cycles
+
+Since version 2.0, gridpoints can activate a heuristic based on cycles:
+```python
+order = gp.argsort(X, gridshape, cycle=True)
+```
+
+The heuristic searches for long cycles of the grid that improve the solution,
+based on standard tools from optimal transport (the transport map and its Helmholtz
+decomposition), following an idea from
+[Angenent, Haker and Tannenbaum (2003)](https://doi.org/10.1137/S0036141002410927).
+It typically gives a better assignment, but is 2 to 5 times slower than the default sort.
+
 ## Padding
 
 When the number of points do not factorize in a natural gridshape (e.g. if it is prime), use `gridpoints.pad` to complete the dataset with fictitious points up to the next factorisation. Gridpoints empty cell mechanism obey following convention:
