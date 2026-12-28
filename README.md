@@ -13,8 +13,6 @@ points = np.random.rand((1_000_000,3))
 order = gridpoints.argsort(points, gridshape=(100, 100, 100)) 
 # Raw points to the grid:
 points_grid = points[order].reshape(100, 100, 100, 3) 
-# Neighbor at offset e.g. delta = (1,1,2):
-neighbor = points_grid[1:, 1:, 2:]
 ```
 
 ## Why ?
