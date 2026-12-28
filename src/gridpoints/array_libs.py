@@ -136,21 +136,6 @@ def nan_infs_to_num_and_tiebreaker(arr):
     eps = 1e-5 if '32' in str(arr.dtype) else 1e-10
     return out + eps * random(out.shape, arr.dtype, out)
 
-def flip(X, axis=None):
-    xp, _ = get_backend(X)
-    if axis is None or axis == () or axis == []:
-        return X
-
-    if isinstance(axis, int):
-        axis = (axis,)
-    else:
-        axis = tuple(axis)
-
-    if hasattr(X, "flip") and callable(X.flip):
-        return X.flip(axis)
-
-    return xp.flip(X, axis=axis)
-
 def argsort(X):
     xp, backend_name = get_backend(X)
     return xp.argsort(X, dim=-1) if backend_name == 'torch' else xp.argsort(X, axis=-1)
@@ -162,6 +147,23 @@ def argpartition(X, mid):
         return xp.argsort(X, dim=-1)
     else:
         return xp.argpartition(X, mid - 1, axis=-1)
+
+def partition(X, kths):
+    """Copy of X, partitioned along its last axis around the positions `kths`."""
+    xp, backend_name = get_backend(X)
+    return X.sort(dim=-1)[0] if backend_name == 'torch' else xp.partition(X, kths, axis=-1)
+
+def take_flat(arr, idx):
+    """arr.reshape(-1)[idx], for an integer array idx of any shape."""
+    if get_backend(arr)[1] == 'torch':
+        return arr.reshape(-1).index_select(0, idx.reshape(-1)).reshape(idx.shape)
+    return arr.reshape(-1)[idx]
+
+def take_cells(grids, cells):
+    """grids[:, cells], for grids (B, N) and an integer array cells of any shape."""
+    if get_backend(grids)[1] == 'torch':
+        return grids.index_select(1, cells.reshape(-1)).reshape(len(grids), *cells.shape)
+    return grids[:, cells]
 
 def take_along_axis(arr, idx, axis):
     xp, backend_name = get_backend(arr)
@@ -181,3 +183,10 @@ def transpose(X, axes):
     if name == "torch":
         return X.permute(*axes)
     return X.transpose(axes)
+
+def flatnonzero(X):
+    xp, name = get_backend(X)
+    return xp.nonzero(X.reshape(-1))[:, 0] if name == "torch" else xp.flatnonzero(X)
+
+def bincount(X, weights, minlength):
+    return get_backend(X)[0].bincount(X, weights=weights, minlength=minlength)

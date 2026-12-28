@@ -3,10 +3,10 @@ Helpers:
 anything related to kdtree
 
 The kdtree is built for a batch of point clouds at once. Its structure only
-depends on the grid shape, so the destination cells (`pos`) are shared by all
-the clouds, and only the point indices (`idx`) have a batch axis:
-    idx : (B, nodes, n)   point indices of each node, for each cloud
-    pos : (nodes, n)      destination grid cells of each node
+depends on the grid shape: a node is a box of cells, given by its first cell
+(`origin`), shared by all the clouds. Only the points have a batch axis:
+    points : (B, nodes, n)   points of each node, for each cloud
+    origin : (nodes,)        first grid cell of each node
 """
 
 import math
@@ -16,6 +16,9 @@ from .array_libs import (
     empty,
     argsort,
     argpartition,
+    astype,
+    partition,
+    take_flat,
     take_along_axis,
     concatenate,
 )
@@ -96,81 +99,50 @@ def kdtree_order(X, gridshape, int_dtype='int32'):
                 return a
         return None
 
-    def multi_index_on_axis(pos, axis):
-        """Multi-index component on `axis` for C-order linear indices `pos`."""
-        stride = int(math.prod(shape[axis + 1 :])) if axis + 1 < D else 1
-        return (pos // stride) % shape[axis]
-
-    def cut(idx, axis, k):
-        """Reorder idx along its last axis: its first k points are the k lowest along `axis`."""
-        vals = take_along_axis(X[:, :, axis], idx.reshape(B, -1), 1).reshape(idx.shape)
-        return take_along_axis(idx, argpartition(vals, k), 2)
+    # A point is a single integer: its rank along an axis (high bits) and its index
+    # (low 32 bits). The index moves with the rank, so a cut is a plain partition.
+    first_point = arange(B, 'int64', X)[:, None] * N
+    index = arange(B * N, 'int64', X).reshape(B, N)
+    keys = []
+    for a in range(D):
+        key = empty((B * N,), 'int64', X)
+        key[(argsort(X[:, :, a]) + first_point).reshape(-1)] = index.reshape(-1) << 32
+        keys.append(key + index.reshape(-1))
+    low_bits = 2**32 - 1
 
     output = empty((B, N), int_dtype, X)
+    worklist = {}
 
-    if N == 1:
-        output[:] = 0
-        return output
-
-    # idx = point indices, pos = fixed destination slots (C-order of the grid)
-    idx_init = empty((B, 1, N), int_dtype, X)
-    idx_init[:] = arange(N, int_dtype, X)
-    pos_init = arange(N, int_dtype, X)[None, :]
-
-    ax0 = next_axis(shape, 0)
-    worklist = {(shape, ax0): ([idx_init], [pos_init])}
-
-    def push(idx_part, pos_part, child_shape, child_n_axis):
-        if idx_part.shape[-1] == 1 or child_n_axis is None:
-            output[:, pos_part[:, 0]] = idx_part[:, :, 0]
+    def push(points, origin, child_shape, axis):
+        if axis is None:    # a single cell
+            output[:, origin] = astype((points[:, :, 0] & low_bits) - first_point, int_dtype)
         else:
-            idx_list, pos_list = worklist.setdefault((child_shape, child_n_axis), ([], []))
-            idx_list.append(idx_part)
-            pos_list.append(pos_part)
+            points_list, origin_list = worklist.setdefault((child_shape, axis), ([], []))
+            points_list.append(points)
+            origin_list.append(origin)
+
+    push(index[:, None, :], arange(1, 'int64', X), shape, next_axis(shape, 0))
 
     while worklist:
-        key = next(iter(worklist))
-        idx_list, pos_list = worklist.pop(key)
-        cur_shape, axis = key
+        cur_shape, axis = key = next(iter(worklist))
+        points_list, origin_list = worklist.pop(key)
+        points, origin = concatenate(points_list, 1), concatenate(origin_list, 0)
 
-        idx_b = concatenate(idx_list, 1) if len(idx_list) > 1 else idx_list[0]
-        pos_b = concatenate(pos_list, 0) if len(pos_list) > 1 else pos_list[0]
+        size = cur_shape[axis]
+        half, odd = size // 2, size % 2
+        slab = points.shape[-1] // size        # number of cells of a hyperplane
+        stride = math.prod(shape[axis + 1:])
+        left, right = half * slab, (half + odd) * slab
 
-        n = idx_b.shape[-1]
-        size  = cur_shape[axis]
-        slab  = n // size
-        lsize = size // 2
-        ln    = lsize * slab
-        mid_n = slab if (size % 2) else 0
-
-        # destinations = current pos sorted by their multi-index on `axis`
-        mi = multi_index_on_axis(pos_b, axis)
-        pos_sorted = take_along_axis(pos_b, argsort(mi), 1)
-
-        child_shape = list(cur_shape)
-        child_shape[axis] = lsize
-        child_shape = tuple(child_shape)
-        nax = next_axis(child_shape, (axis + 1) % D)
-
-        if size % 2 == 0:
-            idx_b = cut(idx_b, axis, ln)
-            push(concatenate([idx_b[:, :, :ln], idx_b[:, :, ln:]], 1),
-                 concatenate([pos_sorted[:, :ln], pos_sorted[:, ln:]], 0),
-                 child_shape, nax)
-
-        else:
-            # odd: left + median slab + right
-            idx_b = cut(idx_b, axis, ln + mid_n)
-            idx_r  = idx_b[:, :, ln + mid_n:]
-            idx_lm = idx_b[:, :, :ln + mid_n]
-            if ln > 0:
-                idx_lm = cut(idx_lm, axis, ln)
-                push(concatenate([idx_lm[:, :, :ln], idx_r], 1),
-                     concatenate([pos_sorted[:, :ln], pos_sorted[:, ln + mid_n:]], 0),
-                     child_shape, nax)
-
-            child_m = list(cur_shape); child_m[axis] = 1; child_m = tuple(child_m)
-            push(idx_lm[:, :, ln:], pos_sorted[:, ln : ln + mid_n],
-                 child_m, next_axis(child_m, (axis + 1) % D))
+        # left and right halves, separated by the median hyperplane if the size is odd
+        points = partition(take_flat(keys[axis], points & low_bits), sorted({left, right}))
+        child = lambda n: cur_shape[:axis] + (n,) + cur_shape[axis + 1:]
+        after = (axis + 1) % D
+        push(concatenate([points[:, :, :left], points[:, :, right:]], 1),
+             concatenate([origin, origin + (half + odd) * stride], 0),
+             child(half), next_axis(child(half), after))
+        if odd:
+            push(points[:, :, left:right], origin + half * stride,
+                 child(1), next_axis(child(1), after))
 
     return output

@@ -7,21 +7,15 @@ They work on one point cloud (N, D) or on a batch of point clouds (B, N, D).
 
 
 import math
-import itertools
 import warnings
-from .array_libs import (
-    arange, get_backend, any_true, inplace_sort, empty, zeros, ones,
-    astype, nan_infs_to_num_and_tiebreaker, random, argsort as _argsort,
-    take_along_axis, concatenate, flip, precision,
-)
-from .diagonal_tricks import sort_diag_trick, sort_tridiag_trick, sorted_flags
-from .kdtree import kdtree_order
+from .array_libs import all_true, concatenate, get_backend, ones, take_along_axis
+from .grid import Grid
 
 # ============================================
 #                   Sorting API
 # ============================================
 
-def argsort(X, gridshape, verbose = 2, level=2, init="kdtree", n_iter=40, chunk_size=None):
+def argsort(X, gridshape, verbose = 2, level=2, init="kdtree", n_iter=40, chunk_size=None, cycle=False):
     """Compute a multi-directional monotonic sorted ordering of point clouds.
 
     Parameters
@@ -52,6 +46,9 @@ def argsort(X, gridshape, verbose = 2, level=2, init="kdtree", n_iter=40, chunk_
         usage. Default: the whole batch. About (K + 16) * 4 * chunk_size * N bytes
         are needed, where K is the number of lattice directions (9 for 3D points
         with level=2).
+    cycle : bool, default=False
+        If True, also shift the points along long cycles of cells, to decrease the
+        transport cost between the points and the grid. About 2-5 times slower.
 
     Returns
     -------
@@ -79,7 +76,7 @@ def argsort(X, gridshape, verbose = 2, level=2, init="kdtree", n_iter=40, chunk_
     level = min(level, D)
     chunk_size = chunk_size or max(B, 1)
 
-    chunks = [_argsort_chunk(X[i:i + chunk_size], gridshape, verbose, level, init, n_iter)
+    chunks = [_argsort_chunk(X[i:i + chunk_size], gridshape, verbose, level, init, n_iter, cycle)
               for i in range(0, B, chunk_size)]
     order = concatenate([o for o, _ in chunks])
     n_failed = sum(int((~ok).sum()) for _, ok in chunks)
@@ -97,8 +94,7 @@ def argsort(X, gridshape, verbose = 2, level=2, init="kdtree", n_iter=40, chunk_
         )
     return order if batched else order[0]
 
-
-def sort(X, gridshape, verbose = 2, level=2, init="kdtree", inplace=False, n_iter=40, chunk_size=None):
+def sort(X, gridshape, verbose = 2, level=2, init="kdtree", inplace=False, n_iter=40, chunk_size=None, cycle=False):
     """Sort point clouds `X` using the monotonic Lagrangian algorithm.
 
     Parameters
@@ -117,7 +113,7 @@ def sort(X, gridshape, verbose = 2, level=2, init="kdtree", inplace=False, n_ite
         monotonically sorted grid. Returns `None` if `inplace=True`.
     """
     order = argsort(X, gridshape, verbose=verbose, level=level, init=init,
-                    n_iter=n_iter, chunk_size=chunk_size)
+                    n_iter=n_iter, chunk_size=chunk_size, cycle=cycle)
     X_sorted = take_along_axis(X, order[..., None], X.ndim - 2)
 
     if inplace:
@@ -143,147 +139,24 @@ class ConvergenceWarning(UserWarning):
     pass
 
 
-def _argsort_chunk(X, gridshape, verbose, level, init, n_iter):
+def _argsort_chunk(X, gridshape, verbose, level, init, n_iter, cycle):
     """argsort of a batch X (B, N, D). Returns the orders and which clouds converged."""
-    B, N, D = X.shape
-    float_dtype, int_dtype = precision(N)
-    X = nan_infs_to_num_and_tiebreaker(astype(X, float_dtype))
+    grid = Grid.from_points(X, gridshape, level, init, verbose)
+    if init == "kdtree" and level == 1 and not cycle:
+        return grid.argsort(), ones((grid.B,), 'bool', X)
 
-    if verbose >= 1:
-        print(f"[gridsort] initialisation: {init}")
-    if init == "kdtree":
-        order = kdtree_order(X, gridshape, int_dtype)
-        if level == 1:
-            return order, ones((B,), 'bool', X)
-    elif init == "shuffle":
-        order = astype(_argsort(random((B, N), float_dtype, X)), int_dtype)
-    else:
-        order = empty((B, N), int_dtype, X)
-        order[:] = arange(N, int_dtype, X)
-
-    # Each cloud is sorted until it converges. The ones that do not are
-    # sorted again with simpler directions, on their own.
-    converged = zeros((B,), 'bool', X)
-    todo = arange(B, 'int64', X)
-    while True:
-        Xo = take_along_axis(X[todo], order[todo][..., None], 1)
-        ordernew, ok = _mlg_step(Xo, gridshape, level, n_iter, verbose)
-        order[todo] = take_along_axis(order[todo], ordernew, 1)
-        converged[todo] = ok
-        todo = todo[~ok]
-        if level == 1 or len(todo) == 0:
-            return order, converged
-        level -= 1
-
-
-def _directions(level, dim):
-    """Lattice directions with at most `level` non-zero entries, each in {-1, 0, 1}.
-    Only one of v and -v is kept: the first non-zero entry is positive."""
-    lattice = itertools.product((-1, 0, 1), repeat=dim)
-    dirs = [v for v in lattice
-            if 0 < sum(map(abs, v)) <= level and next(x for x in v if x) > 0]
-    return sorted(dirs, key=lambda v: sum(map(abs, v)))
-
-
-def _sort_along_direction(grid, direction):
-    """Sort in place all the fibers of the grids (B, *shape) along `direction`.
-    Returns for each grid whether it was already sorted: bool array (B,)."""
-    xp, _ = get_backend(grid)
-    axes = [a + 1 for a, v in enumerate(direction) if v]    # + 1: batch axis
-    level = len(axes)
-
-    if level == 1:
-        was_sorted = sorted_flags(grid, axes[0])
-        inplace_sort(grid, axes[0])
-        return was_sorted
-
-    trick = {2: sort_diag_trick, 3: sort_tridiag_trick}[level]
-    Y = xp.moveaxis(grid, axes, tuple(range(-level, 0)))
-    flipaxes = [i - level for i, a in enumerate(axes) if direction[a - 1] < 0]
-    Y[...] = flip(Y, flipaxes)
-    was_sorted = trick(Y)
-    Y[...] = flip(Y, flipaxes)
-    return was_sorted
-
-
-def _build_monotonic_lagrangian_loop(X, directions):
-    """
-    A cell of the grid contains the rank of its point along the direction
-    being sorted. Going from a direction to the next one is a permutation
-    of these ranks: perms[k] maps the ranks along direction k-1 to those along
-    direction k (perms[0]: point index -> rank along the first direction,
-    perms[-1]: rank along the last direction -> point index).
-    """
-    B, N, _ = X.shape
-    int_dtype = precision(N)[1]
-    rows = arange(B, 'int64', X)[:, None]
-    identity = arange(N, int_dtype, X)
-
-    perms, previous = [], identity
-    for direction in directions + [None]:
-        if direction is None:
-            rank = identity
-        else:
-            rank = empty((B, N), int_dtype, X)
-            rank[rows, _argsort(sum(v * X[:, :, a] for a, v in enumerate(direction) if v))] = identity
-        sigma = empty((B, N), int_dtype, X)
-        sigma[rows, previous] = rank
-        perms.append(sigma)
-        previous = rank
-
-    init_perm, end_perm, cycle_perms = perms[0], perms[-1], perms[:-1]
-    cycle_perms[0] = take_along_axis(init_perm, end_perm, 1)
-
-    return init_perm, cycle_perms, end_perm
-
-
-def _sort_loop(loop, directions, shape, n_iter, verbose):
-    """Sort the grids along all the directions, cyclically, until no grid changes.
-
-    A grid that went through the whole cycle without any change will never
-    change again: it is set aside, and the loop goes on with the others only.
-    """
-    idx_to_cycle, cycle, cycle_to_idx = loop
-    B, N = idx_to_cycle.shape
-    grid = idx_to_cycle.reshape(B, *shape)
-    order = empty((B, N), cycle_to_idx.dtype, grid)
-    converged = zeros((B,), 'bool', grid)
-    active = arange(B, 'int64', grid)    # position in the batch of the grids still in the loop
-    first_step = True
-
-    for it in range(n_iter):
-        if verbose:
-            print("-", end="", flush=True)
-        fully_sorted = ones((len(active),), 'bool', grid)
-        for direction, along_direction in zip(directions, cycle):
-            if not first_step:
-                grid = take_along_axis(along_direction, grid.reshape(len(active), N), 1).reshape(grid.shape)
-            first_step = False
-            fully_sorted &= _sort_along_direction(grid, direction)
-
-        if any_true(fully_sorted):
-            order[active[fully_sorted]] = take_along_axis(
-                cycle_to_idx[fully_sorted], grid[fully_sorted].reshape(-1, N), 1)
-            converged[active[fully_sorted]] = True
-            keep = ~fully_sorted
-            grid, cycle_to_idx, active = grid[keep], cycle_to_idx[keep], active[keep]
-            cycle = [p[keep] for p in cycle]
-            if len(active) == 0:
+    if cycle:
+        cost = grid.cost()
+        for _ in range(n_iter//3):
+            previous = cost
+            grid.shift_cycles()
+            grid.sort(3)
+            cost = grid.cost()
+            if cost > 0.999 * previous:
                 break
 
-    if len(active):
-        order[active] = take_along_axis(cycle_to_idx, grid.reshape(len(active), N), 1)
-
-    if verbose:
-        print("\n it:", it, "converged:", int(converged.sum()), "/", B)
-    return order, converged
-
-
-def _mlg_step(X, shape, level, n_iter, verbose):
-    """One run of the monotonic Lagrangian loop on the points X (B, N, D), in grid order.
-    Returns the new order of each cloud, and which clouds converged."""
-    directions = _directions(level, X.shape[-1])
-    loop = _build_monotonic_lagrangian_loop(X, directions)
-    if verbose >=1:
-        print(f"level [{level}]. sorting")
-    return _sort_loop(loop, directions, shape, n_iter, verbose)
+    converged = grid.sort(n_iter)
+    while grid.level > 1 and not all_true(converged):
+        grid.set_level(grid.level - 1)
+        converged = grid.sort(n_iter)
+    return grid.argsort(), converged
