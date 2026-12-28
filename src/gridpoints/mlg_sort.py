@@ -147,8 +147,7 @@ def _argsort_chunk(X, gridshape, verbose, level, init, n_iter, cycle):
 
     if cycle:
         cost = grid.cost()
-        #for _ in range(n_iter//3):
-        for _ in range(1):
+        for _ in range(max(2, n_iter//3)):
             previous = cost
             grid.shift_cycles()
             grid.sort(3)

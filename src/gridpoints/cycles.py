@@ -15,12 +15,20 @@ psi is given on the corners of the cells: array (S, n+1, m+1) for S slices (n, m
 
 import math
 
-from .array_libs import arange, astype, bincount, empty, flatnonzero, get_backend, zeros
+from .array_libs import arange, argsort, astype, bincount, empty, flatnonzero, get_backend, zeros
 
 
 def corners(F):
     """Views of F (S, n+1, m+1) on the 4 corners of each cell: north-west, ne, sw, se."""
     return F[:, :-1, :-1], F[:, :-1, 1:], F[:, 1:, :-1], F[:, 1:, 1:]
+
+
+def bounds(F):
+    """Lowest and highest values of F (S, n+1, m+1) on the corners of each cell."""
+    xp, _ = get_backend(F)
+    nw, ne, sw, se = corners(F)
+    return (xp.minimum(xp.minimum(nw, ne), xp.minimum(sw, se)),
+            xp.maximum(xp.maximum(nw, ne), xp.maximum(sw, se)))
 
 
 def stream_function(U, V):
@@ -53,68 +61,91 @@ def remove_saddles(psi, n_iter=3):
 
 
 def shift_level_lines(T, order, psi, cells, axes, strides, max_lines=256):
-    """Shift by one cell the points along the level lines of psi, when it is a gain.
+    """Shift the points along the level lines of psi, when it is a gain.
     T (cells, D) and order (cells,) are modified in place. Returns the total gain.
 
     cells : int array (S, n, m), index of the cells of the slices
     axes, strides : axes of the slices, and steps between two cells along them
     """
     xp, _ = get_backend(psi)
-    nw, ne, sw, se = corners(psi)
-    low = xp.minimum(xp.minimum(nw, ne), xp.minimum(sw, se))
-    high = xp.maximum(xp.maximum(nw, ne), xp.maximum(sw, se))
+    low, high = bounds(psi)
+    m = cells.shape[2]
 
-    # One line per unit of psi moves the points by their full rotation. The lines are
-    # processed by groups: in a group they are `gap` apart, and never share a cell.
+    # One line per unit of psi, that moves its points by one cell, gives the full rotation.
+    # When there are many lines per cell, keep one line out of 2**doublings, that moves its
+    # points by 2**doublings cells: same rotation, for a fraction of the work.
+    doublings = max(0, math.floor(math.log2(float((high - low).mean()) + 1e-12)))
+
+    # The lines are processed by groups: in a group they are `gap` apart, and never share
+    # a cell. All the lines are traced at once, since they only depend on psi.
     gap = float((high - low).max()) * (1 + 1e-6) + 1e-12
-    n_lines = min(max(8, math.ceil(gap)), max_lines)
-    psi, low, high = psi / gap, low / gap, high / gap
-    nw, ne, sw, se = [F.reshape(-1) for F in corners(psi)]
+    n_groups = min(max(8, math.ceil(gap / 2**doublings)), max_lines)
+    cell, dest, label, sizes = trace_lines(
+        astype(xp.floor(psi * (n_groups / gap) + .5), 'int64'), n_groups, doublings)
     cells = cells.reshape(-1)
-    rank = empty((len(T),), 'int64', T)
-    gain = 0
-    for k in range(n_lines):
-        shift = (k + .5) / n_lines
-        crossed = flatnonzero(xp.floor(high + shift) > xp.floor(low + shift))
-        if len(crossed):
-            regions = [xp.floor(F[crossed] + shift) for F in (nw, ne, sw, se)]
-            gain += _shift_boundaries(T, order, regions, cells[crossed], axes, strides, rank)
-    return gain
+
+    gain, start = 0, 0
+    for K in sizes:
+        a, b, cycle = [F[start:start + K] for F in (cell, dest, label)]
+        cycle = xp.maximum(cycle - start + 1, zeros((1,), 'int64', T))     # 0 if not closed
+        start += K
+        src = cells[a]
+        rows, cols = b // m - a // m, b % m - a % m
+        gains = bincount(cycle, rows * T[src, axes[0]] + cols * T[src, axes[1]], K + 1)
+        gains = xp.where(gains > 1e-6, gains, 0.)
+        win = flatnonzero(gains[cycle])
+        src, end = src[win], (src + rows * strides[0] + cols * strides[1])[win]
+        T[end], order[end] = T[src], order[src]
+        gain = gain + gains.sum()
+    return float(gain)
 
 
-def _shift_boundaries(T, order, regions, src, axes, strides, rank):
-    """Shift the points along the closed boundaries between regions, when it is a gain.
+def trace_lines(psi, n_groups, doublings):
+    """Trace all the level lines of an integer psi (S, n+1, m+1) at once.
 
-    regions : region of the 4 corners of the K cells crossed by a boundary
-    src : index of these cells. rank : buffer (cells,)
+    The line t separates the corners psi >= t from the corners psi < t. A step is a pair
+    (cell, line that crosses it). The steps are sorted by group: -line modulo n_groups.
+
+    Returns, for each step, its cell, the cell 2**doublings steps further, and the label of
+    its cycle: the smallest step on it (-1 if the line is not closed). Then the sizes of the groups.
     """
-    xp, _ = get_backend(T)
-    nw, ne, sw, se = regions
-    K = len(src)
+    xp, _ = get_backend(psi)
+    low, high = [F.reshape(-1) for F in bounds(psi)]
 
-    # 1. Next cell along the boundary: the highest region is on the right
-    rows = astype(sw > se, 'int64') - astype(ne > nw, 'int64')
-    cols = astype(se > ne, 'int64') - astype(nw > sw, 'int64')
-    valid = (abs(rows) + abs(cols) == 1) & ((nw != se) | (ne != sw))
-    dest = xp.where(valid, src + rows * strides[0] + cols * strides[1], src)
-    gain = xp.where(valid, rows * T[src, axes[0]] + cols * T[src, axes[1]], 0.)
+    # 1. List the steps: the lines of a cell are low + 1, ..., high
+    end = xp.cumsum(high - low, 0)
+    first = end - high - 1                  # the step (cell, line) is at first[cell] + line
+    crossed = flatnonzero(high > low)
+    next_cell = zeros((int(end[-1]) + 1,), 'int64', psi)
+    next_cell[end[crossed]] = 1
+    cell = crossed[xp.cumsum(next_cell[:-1], 0)]
+    index = arange(len(cell), 'int64', psi)
+    line = index - first[cell]
 
-    # 2. Label the cycles by their smallest cell, in log2(length) steps.
-    # The paths that end in an invalid cell get the label -1.
-    index = arange(K, 'int64', T)
-    rank[src] = index
-    ahead = rank[dest]
-    label = xp.where(valid, index, -1)
+    # 2. Sort them by group
+    group = -line % n_groups
+    sizes = bincount(group, None, n_groups)
+    by_group = argsort(group)
+    cell, line = cell[by_group], line[by_group]
+    position = empty(index.shape, 'int64', psi)
+    position[by_group] = index
+
+    # 3. Next step along the line: the highest corners are on the right
+    nw, ne, sw, se = [astype(F.reshape(-1)[cell] >= line, 'int8') for F in corners(psi)]
+    rows, cols = sw * (1 - se) - ne * (1 - nw), se * (1 - ne) - nw * (1 - sw)
+    move = astype(rows, 'int64') * (psi.shape[2] - 1) + cols
+    ahead = position[first[cell + move] + line]
+    far = ahead
+    for _ in range(doublings):
+        far = far[far]
+
+    # 4. Label the cycles by their smallest step, in log2(length) iterations.
+    # The paths that end in a saddle get the label -1.
+    label = xp.where(move != 0, index, -1)
     while True:
         smallest = xp.minimum(label, label[ahead])
         if bool((smallest == label).all()):
             break
         label, ahead = smallest, ahead[ahead]
 
-    # 3. Shift the winning cycles
-    total = bincount(label + 1, gain, K + 1)
-    total[0] = 0
-    win = total[label + 1] > 1e-6
-    src, dest = src[win], dest[win]
-    T[dest], order[dest] = T[src], order[src]
-    return float(total[total > 1e-6].sum())
+    return cell, cell[far], label, sizes.tolist()

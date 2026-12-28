@@ -189,4 +189,13 @@ def flatnonzero(X):
     return xp.nonzero(X.reshape(-1))[:, 0] if name == "torch" else xp.flatnonzero(X)
 
 def bincount(X, weights, minlength):
-    return get_backend(X)[0].bincount(X, weights=weights, minlength=minlength)
+    """bincount, for values of X < minlength. On GPU, xp.bincount waits for the device to
+    check the values of X: the weighted version, used in a loop, avoids it."""
+    xp, name = get_backend(X)
+    if weights is None or name == "numpy":
+        return xp.bincount(X, weights=weights, minlength=minlength)
+    out = zeros((minlength,), weights.dtype, X)
+    if name == "torch":
+        return out.index_add_(0, X, weights)
+    xp.add.at(out, X, weights)
+    return out
