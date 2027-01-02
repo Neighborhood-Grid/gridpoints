@@ -15,7 +15,7 @@ from .grid import Grid
 #                   Sorting API
 # ============================================
 
-def argsort(X, gridshape, verbose = 2, level=2, init="kdtree", n_iter=40, chunk_size=None, cycle=False):
+def argsort(X, gridshape, verbose = 2, level=2, init="kdtree", n_iter=40, chunk_size=None, cycle=True):
     """Compute a multi-directional monotonic sorted ordering of point clouds.
 
     Parameters
@@ -46,7 +46,7 @@ def argsort(X, gridshape, verbose = 2, level=2, init="kdtree", n_iter=40, chunk_
         usage. Default: the whole batch. About (K + 16) * 4 * chunk_size * N bytes
         are needed, where K is the number of lattice directions (9 for 3D points
         with level=2).
-    cycle : bool, default=False
+    cycle : bool, default=True
         If True, also shift the points along long cycles of cells, to decrease the
         transport cost between the points and the grid. About 2-5 times slower.
 
@@ -94,7 +94,7 @@ def argsort(X, gridshape, verbose = 2, level=2, init="kdtree", n_iter=40, chunk_
         )
     return order if batched else order[0]
 
-def sort(X, gridshape, verbose = 2, level=2, init="kdtree", inplace=False, n_iter=40, chunk_size=None, cycle=False):
+def sort(X, gridshape, verbose = 2, level=2, init="kdtree", inplace=False, n_iter=40, chunk_size=None, cycle=True):
     """Sort point clouds `X` using the monotonic Lagrangian algorithm.
 
     Parameters
